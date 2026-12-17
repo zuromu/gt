@@ -1,5 +1,22 @@
 # gt-tanstack-start
 
+## 12.0.0-samsara.24
+
+### Major Changes
+
+- 03bb8f9: Rename the compiler option in your framework configuration. The compiler stays off by default. Keep the settings inside the object unchanged.
+
+  - Next.js: in `withGTConfig()`, replace `experimentalCompilerOptions` with `compilerOptions`.
+  - TanStack Start: in `gtTanstackStart()`, replace `experimentalCompilerOptions` with `compilerOptions`.
+
+### Patch Changes
+
+- @generaltranslation/compiler@12.0.0-samsara.24
+  - generaltranslation@12.0.0-samsara.24
+  - gt-i18n@12.0.0-samsara.24
+  - gt-react@12.0.0-samsara.24
+  - @generaltranslation/react-core@12.0.0-samsara.24
+
 ## 12.0.0-samsara.23
 
 ### Patch Changes

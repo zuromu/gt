@@ -1,5 +1,39 @@
 # gtx-cli
 
+## 12.0.0-samsara.24
+
+### Major Changes
+
+- c8b9bfc: Replace `--experimental-extraction-cache` with `--extraction-cache` in CLI commands and CI scripts. Caching remains opt-in and uses the same `gt-lock.json` entries.
+
+  In TypeScript, rename `Options.experimentalExtractionCache` to `Options.extractionCache` and `TranslateFlags.experimentalExtractionCache` to `TranslateFlags.extractionCache`.
+
+- 825afd7: Rename these file processing options in `gt.config.json` and flags in scripts before running any v12 CLI command, including `gt migrate`. Keep the values unchanged. URL, import and image path rewrites still apply only to Markdown and MDX.
+
+  - `options.experimentalLocalizeStaticUrls` → `options.localizeStaticUrls`; `--experimental-localize-static-urls` → `--localize-static-urls`.
+  - `options.experimentalHideDefaultLocale` → `options.hideDefaultLocale`; `--experimental-hide-default-locale` → `--hide-default-locale`.
+  - `options.experimentalLocalizeStaticImports` → `options.localizeStaticImports`; `--experimental-localize-static-imports` → `--localize-static-imports`.
+  - `options.experimentalLocalizeRelativeAssets` → `options.localizeRelativeAssets`; `--experimental-localize-relative-assets` → `--localize-relative-assets`.
+  - `options.experimentalCanonicalLocaleKeys` → `options.canonicalLocaleKeys`.
+  - In `options.jsonSchema` composite entries, `experimentalSort` → `sort`.
+
+### Minor Changes
+
+- 5da171a: Run `gt generate --source-only` to update the source catalog without touching target translations. Add `--metadata` to write an adjacent JSON file with translator metadata keyed by the same hashes.
+
+### Patch Changes
+
+- @generaltranslation/api@12.0.0-samsara.24
+  - @generaltranslation/auth@12.0.0-samsara.24
+  - generaltranslation@12.0.0-samsara.24
+  - @generaltranslation/format@12.0.0-samsara.24
+  - @generaltranslation/icu@12.0.0-samsara.24
+  - @generaltranslation/python-extractor@12.0.0-samsara.24
+  - gt-remark@12.0.0-samsara.24
+  - @generaltranslation/supported-locales@12.0.0-samsara.24
+  - @generaltranslation/svelte-extractor@12.0.0-samsara.24
+  - @generaltranslation/vue-extractor@12.0.0-samsara.24
+
 ## 12.0.0-samsara.23
 
 ### Major Changes

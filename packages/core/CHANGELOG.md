@@ -1,5 +1,13 @@
 # generaltranslation
 
+## 12.0.0-samsara.24
+
+### Patch Changes
+
+- @generaltranslation/api@12.0.0-samsara.24
+  - @generaltranslation/format@12.0.0-samsara.24
+  - @generaltranslation/icu@12.0.0-samsara.24
+
 ## 12.0.0-samsara.23
 
 ### Patch Changes
