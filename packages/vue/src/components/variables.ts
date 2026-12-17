@@ -1,4 +1,4 @@
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, inject, type PropType } from 'vue';
 import {
   formatCurrency,
   formatDateTime,
@@ -7,8 +7,15 @@ import {
   formatRelativeTimeFromDate,
   withDefaultDateStyle,
 } from 'generaltranslation/internal';
+import { createDiagnosticMessage } from 'generaltranslation/diagnostics';
+import { getRuntimeEnvironment } from 'gt-i18n/internal';
 import { useGTState } from '../runtime/state';
-import { asFragmentRoot, getFormatLocales, withGTMetadata } from './utils';
+import {
+  asFragmentRoot,
+  getFormatLocales,
+  pluralCountKey,
+  withGTMetadata,
+} from './utils';
 
 type VariableProps = {
   /** Static label shown to translators. */
@@ -99,6 +106,50 @@ export const Num = /* @__PURE__ */ withGTMetadata<NumberFormatProps>(
     },
   }),
   'variable-number'
+);
+
+/**
+ * The count of the nearest `<Plural>` or `<Ordinal>`, formatted as a number.
+ * A translation can show it in any branch, like `#` in ICU.
+ *
+ * @example
+ * ```vue
+ * <Plural :n="count" one="One file"><N /> files</Plural>
+ * ```
+ */
+export const N = /* @__PURE__ */ withGTMetadata(
+  /* @__PURE__ */ defineComponent({
+    inheritAttrs: false,
+    name: 'N',
+    props: {
+      /** @internal Locale selected by an owning rich translation pipeline. */
+      _locale: String,
+    },
+    setup(props) {
+      const state = useGTState();
+      const getPluralCount = inject(pluralCountKey, undefined);
+      return () => {
+        const count = getPluralCount?.();
+        if (count === undefined) {
+          const diagnostic = createDiagnosticMessage({
+            source: 'gt-vue',
+            severity: 'Error',
+            whatHappened: '<N> has no count to show',
+            fix: 'Put it in a branch of a <Plural> or <Ordinal> whose n is a number',
+          });
+          if (getRuntimeEnvironment() === 'development') {
+            throw new Error(diagnostic);
+          }
+          console.error(diagnostic);
+          return asFragmentRoot(null);
+        }
+        return asFragmentRoot(
+          formatNum(count, { locales: getVariableFormatLocales(props, state) })
+        );
+      };
+    },
+  }),
+  'variable-count'
 );
 
 /**

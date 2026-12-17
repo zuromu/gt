@@ -1,6 +1,7 @@
 import {
   type Component,
   type DefineComponent,
+  type InjectionKey,
   type Slots,
   type VNodeChild,
 } from 'vue';
@@ -28,6 +29,16 @@ export type GTComponent<Props = {}> = DefineComponent<Props> & {
   /** @internal */
   _gtt: string;
 };
+
+type PluralCount = number | bigint | undefined;
+
+export const pluralCountKey = Symbol.for('gt-vue.plural-count') as InjectionKey<
+  () => PluralCount
+>;
+
+export function toPluralCount(n: unknown): PluralCount {
+  return typeof n === 'number' || typeof n === 'bigint' ? n : undefined;
+}
 
 /** @internal */
 export function withGTMetadata<Props = {}>(

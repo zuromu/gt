@@ -26,6 +26,7 @@ describe('gt-vue package layout', () => {
       [
         'Currency',
         'DateTime',
+        'N',
         'Num',
         'Ordinal',
         'Plural',

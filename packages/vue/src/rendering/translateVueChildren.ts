@@ -33,10 +33,17 @@ import {
   type VNode,
   type VNodeChild,
 } from 'vue';
-import { getFormatLocales, isBranchAttribute } from '../components/utils';
+import { PluralCountScope } from '../components/branches';
+import {
+  getFormatLocales,
+  isBranchAttribute,
+  toPluralCount,
+} from '../components/utils';
+import { N } from '../components/variables';
 import type { GTState } from '../types';
 
 const variableTypes = {
+  count: '#',
   currency: 'c',
   datetime: 'd',
   number: 'n',
@@ -924,7 +931,7 @@ function serializeNode(
   }
   if (typeof node === 'string') return node;
   if (node.transformation === 'variable') {
-    const name = node.vnode.props?.name;
+    const name = node.variableType !== '#' && node.vnode.props?.name;
     return {
       i: node.id,
       v: node.variableType ?? 'v',
@@ -1010,6 +1017,10 @@ function renderNodes(
     return renderDefaultNodes(source, state, identityRender, state.getLocale());
   }
   if (typeof target === 'string') return target;
+  // As `#` is in ICU: the source branch a translated branch pairs with may
+  // have no count of its own, so it is the count of the plural around it.
+  const renderCount = () => h(N, { _locale: state.getLocale() });
+  if (isCount(target)) return renderCount();
   const targetIsArray = Array.isArray(target);
   if (!targetIsArray && sourceCardinality === 'array') {
     // A scalar element/variable target cannot reconcile against React's array
@@ -1059,6 +1070,7 @@ function renderNodes(
 
   return targets.map((targetNode) => {
     if (typeof targetNode === 'string') return targetNode;
+    if (isCount(targetNode)) return renderCount();
     if (isVariable(targetNode)) {
       const variable = variables.get(targetNode.i);
       return variable
@@ -1172,7 +1184,7 @@ function renderElement(
           ? targetBranch
           : 'other'
     );
-    return renderNodes(
+    const branch = renderNodes(
       selectedSource.nodes,
       targetBranches[targetBranch],
       state,
@@ -1180,6 +1192,9 @@ function renderElement(
       selectedSource.cardinality,
       selectedSource.scalarTruthy
     );
+    return source.transformation === 'plural'
+      ? withPluralCount(source.vnode.props?.n, branch)
+      : branch;
   }
   if (source.transformation === 'fragment') {
     return renderNodes(
@@ -1334,11 +1349,14 @@ function renderDefaultNode(
       state,
       locale
     );
-    return renderDefaultNodes(
-      getSelectedSourceBranch(node, branch).nodes,
-      state,
-      identityRender,
-      locale
+    return withPluralCount(
+      n,
+      renderDefaultNodes(
+        getSelectedSourceBranch(node, branch).nodes,
+        state,
+        identityRender,
+        locale
+      )
     );
   }
   if (!hasContentNodes(node.children) && !node.replaceDefaultSlot) {
@@ -1347,6 +1365,19 @@ function renderDefaultNode(
   return cloneWithChildren(
     node.vnode,
     renderDefaultNodes(node.children, state, identityRender, locale)
+  );
+}
+
+function isCount(value: unknown): boolean {
+  return isVariable(value) && value.v === '#';
+}
+
+// Build the branch before the identity cache is swept, not in the lazy slot.
+function withPluralCount(n: unknown, branch: VNodeChild): VNode {
+  return h(
+    PluralCountScope,
+    { n: toPluralCount(n) },
+    { default: () => branch }
   );
 }
 

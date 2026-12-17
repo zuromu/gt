@@ -326,6 +326,13 @@ function planTranslations(
   }
 
   for (const { node, whitespace } of components) {
+    if (
+      variables.problems.some(
+        ({ offset }) => node.start <= offset && offset < node.end
+      )
+    ) {
+      continue;
+    }
     const analysis = analyzeTranslation(
       source,
       node,

@@ -3,7 +3,7 @@ import {
   getPluralForm,
   isAcceptedPluralForm,
 } from 'generaltranslation/internal';
-import { defineComponent, type PropType } from 'vue';
+import { defineComponent, provide, type PropType } from 'vue';
 import { useGTState } from '../runtime/state';
 import {
   asFragmentRoot,
@@ -11,6 +11,8 @@ import {
   getBranchNames,
   getFormatLocales,
   isBranchAttribute,
+  pluralCountKey,
+  toPluralCount,
   withGTMetadata,
 } from './utils';
 
@@ -37,6 +39,7 @@ function definePlural(name: string, type: Intl.PluralRuleType) {
     },
     setup(props, { attrs, slots }) {
       const state = useGTState();
+      provide(pluralCountKey, () => toPluralCount(props.n));
       return () => {
         const branches = getBranchNames(attrs, slots).filter(
           isAcceptedPluralForm
@@ -75,6 +78,22 @@ export const Plural = /* @__PURE__ */ withGTMetadata<PluralProps>(
   /* @__PURE__ */ definePlural('Plural', 'cardinal'),
   'plural'
 );
+
+/**
+ * Gives the `<N>` below it the count of a plural that `<T>` renders without
+ * mounting its `<Plural>`.
+ *
+ * @internal
+ */
+export const PluralCountScope = /* @__PURE__ */ defineComponent({
+  inheritAttrs: false,
+  name: 'GtPluralCountScope',
+  props: { n: [Number, BigInt] as PropType<number | bigint> },
+  setup(props, { slots }) {
+    provide(pluralCountKey, () => props.n);
+    return () => slots.default?.();
+  },
+});
 
 /**
  * `Plural` for ordinals such as 1st, 2nd and 3rd: it selects among the active

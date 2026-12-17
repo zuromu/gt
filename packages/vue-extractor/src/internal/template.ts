@@ -2101,6 +2101,21 @@ function validateVariableComponentShape(
   if (context.validatedVariableComponents.has(element)) return;
   context.validatedVariableComponents.add(element);
 
+  if (component === 'N') {
+    if (
+      element.props.length ||
+      hasMeaningfulSlotContent(element.children, context)
+    ) {
+      addVueError(
+        context,
+        element.loc,
+        'Found props or children on a gt-vue <N> component',
+        'Use <N /> without props or children inside a <Plural> or <Ordinal>'
+      );
+    }
+    return;
+  }
+
   if (component !== 'Var') {
     if (!hasTemplateProp(element, 'value')) {
       addVueError(
