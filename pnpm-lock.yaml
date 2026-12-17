@@ -2014,6 +2014,9 @@ importers:
 
   packages/svelte-extractor:
     dependencies:
+      '@generaltranslation/compiler':
+        specifier: workspace:*
+        version: link:../compiler
       '@generaltranslation/format':
         specifier: workspace:*
         version: link:../format
