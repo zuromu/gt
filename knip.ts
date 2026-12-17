@@ -61,6 +61,11 @@ const config: KnipConfig = {
       // The project's own copy formats the output; the imports by name are the fallback, which only the standalone binary bundles.
       ignoreDependencies: ['prettier!', 'eslint!'],
     },
+    'packages/i18n': {
+      ...packageWorkspace,
+      // Vite is an optional peer used only by gt-i18n/internal/vite.
+      ignoreDependencies: ['vite!'],
+    },
     'packages/next': {
       ...packageProject,
       // Next.js aliases server-only to its own compiled copy in every bundling layer; src/config.ts loads the compiler with require, which only production mode misses.
