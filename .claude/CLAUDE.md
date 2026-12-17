@@ -98,8 +98,8 @@ Turbo tasks: `build`, `test`, `lint`, `lint:fix`, `format`, `format:fix`, `trans
 ### Credentials and the environment
 
 - `GT_PROJECT_ID` and `GT_API_KEY` are named once, in `credentialEnvNames` (`packages/core/src/config/credentials.ts`, exported from `generaltranslation/internal`). `resolveCredentials(config, env)` there owns the precedence (config, then environment; an empty string is unset) and takes the environment as an argument.
-- Each entry point reads its environment once, when it is initialized, and passes it to `resolveCredentials()`: gt-node's `initializeGT()`, gt-react's `addRuntimeCredentials()`, gt-next's `getRuntimeCredentials()`, gt-payload's `gtPlugin()`, and the CLI's `generateSettings()` and `gt api`. Everything below takes credentials as values; gt-i18n reads no credential variable.
-- gt-react and gt-next keep the literal `import.meta.env.GT_*` and `process.env.GT_*` member expressions, because Vite's and Next.js's `define` replace only that form.
+- Each entry point reads its environment once, when it is initialized, and passes it to `resolveCredentials()`: gt-node's `initializeGT()`, the `addRuntimeCredentials()` shared by gt-react, gt-vue and gt-svelte through `gt-i18n/internal/credentials`, gt-next's `getRuntimeCredentials()`, gt-payload's `gtPlugin()`, and the CLI's `generateSettings()` and `gt api`. Everything below takes credentials as values.
+- The shared reader and gt-next keep the literal `import.meta.env.GT_*` and `process.env.GT_*` member expressions, because Vite's and Next.js's `define` replace only that form.
 
 ### Library tree shaking
 

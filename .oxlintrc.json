@@ -525,7 +525,7 @@
       "excludeFiles": [
         "**/__tests__/**",
         "**/__mocks__/**",
-        "packages/react/src/setup/runtimeCredentials.ts",
+        "packages/i18n/src/setup/runtimeCredentials.ts",
         "packages/next/src/setup/runtimeCredentials.ts"
       ],
       "rules": {
@@ -561,7 +561,7 @@
       "excludeFiles": [
         "**/__tests__/**",
         "**/__mocks__/**",
-        "packages/react/src/setup/runtimeCredentials.ts",
+        "packages/i18n/src/setup/runtimeCredentials.ts",
         "packages/next/src/setup/runtimeCredentials.ts",
         "packages/core/src/utils/hostLocale.ts",
         "packages/core/src/utils/hostTimeZone.ts",
@@ -718,7 +718,12 @@
       "files": [
         "packages/{core,i18n,react-core,supported-locales}/src/**/*.{ts,tsx,mts,cts,svelte}"
       ],
-      "excludeFiles": ["**/__tests__/**", "**/__mocks__/**"],
+      "excludeFiles": [
+        "**/__tests__/**",
+        "**/__mocks__/**",
+        "packages/i18n/src/setup/runtimeCredentials.ts",
+        "packages/i18n/src/credentials/vite.ts"
+      ],
       "plugins": ["node"],
       "rules": {
         "node/no-process-env": [
@@ -733,7 +738,11 @@
       "files": [
         "packages/{core,format,icu,i18n,supported-locales}/src/**/*.{ts,tsx,mts,cts,svelte}"
       ],
-      "excludeFiles": ["**/__tests__/**", "**/__mocks__/**"],
+      "excludeFiles": [
+        "**/__tests__/**",
+        "**/__mocks__/**",
+        "packages/i18n/src/credentials/vite.ts"
+      ],
       "plugins": ["import"],
       "rules": {
         "import/no-nodejs-modules": "error"

@@ -5,7 +5,6 @@ import {
   setI18nConfig as setBaseI18nConfig,
   type I18nConfigParams as BaseI18nConfigParams,
 } from 'gt-i18n/internal';
-import { defaultLocaleCookieName } from 'gt-i18n/internal/cookies';
 
 /**
  * Helps us distinguish behavior for SPA vs server-rendered apps.
@@ -14,11 +13,7 @@ import { defaultLocaleCookieName } from 'gt-i18n/internal/cookies';
  */
 export type RenderStrategy = 'SPA' | 'server-render';
 
-type CookieNameConfig = {
-  localeCookieName?: string;
-};
-
-export type ReactI18nConfigParams = BaseI18nConfigParams & CookieNameConfig;
+export type ReactI18nConfigParams = BaseI18nConfigParams;
 
 const defaultRenderStrategy: RenderStrategy = 'server-render';
 const reactI18nConfigBrand = Symbol.for(
@@ -27,7 +22,6 @@ const reactI18nConfigBrand = Symbol.for(
 
 export class ReactI18nConfig extends I18nConfig {
   private renderStrategy: RenderStrategy;
-  private localeCookieName: string;
 
   constructor(
     params: ReactI18nConfigParams,
@@ -37,15 +31,10 @@ export class ReactI18nConfig extends I18nConfig {
     validateRenderStrategy(renderStrategy);
     Object.defineProperty(this, reactI18nConfigBrand, { value: true });
     this.renderStrategy = renderStrategy;
-    this.localeCookieName = params.localeCookieName ?? defaultLocaleCookieName;
   }
 
   getRenderStrategy(): RenderStrategy {
     return this.renderStrategy;
-  }
-
-  getLocaleCookieName(): string {
-    return this.localeCookieName;
   }
 
   /**

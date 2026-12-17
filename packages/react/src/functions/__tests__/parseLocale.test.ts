@@ -1,6 +1,6 @@
 import { initializeI18nConfig } from '@generaltranslation/react-core/pure';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { parseLocale } from '../parseLocale';
+import { parseLocale } from 'gt-i18n/internal';
 
 type TestGlobal = typeof globalThis & {
   __generaltranslation?: unknown;

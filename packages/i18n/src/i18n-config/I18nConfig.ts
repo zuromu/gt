@@ -4,6 +4,7 @@ import { GTIntl } from 'generaltranslation/internal';
 import type { GTConfig } from 'generaltranslation';
 import { getLoadTranslationsType } from '../i18n-cache/utils/getLoadTranslationsType';
 import { getTranslationApiType } from '../i18n-cache/utils/getTranslationApiType';
+import { defaultLocaleCookieName } from '../utils/cookieNames';
 import { validateI18nConfigParams } from './validation';
 
 export type I18nConfigParams = Pick<
@@ -20,7 +21,7 @@ export type I18nConfigParams = Pick<
   | '_disableDevHotReload'
   | '_tagIds'
   | '_versionId'
->;
+> & { localeCookieName?: string };
 
 type RuntimeConfig = Pick<
   I18nConfigParams,
@@ -42,6 +43,7 @@ export type ConfiguredLocale = string & {
 export class I18nConfig extends GTIntl {
   protected runtimeConfig: RuntimeConfig;
   private gtServicesEnabled: boolean;
+  private readonly localeCookieName: string;
 
   constructor(params: I18nConfigParams) {
     const gtServicesEnabled = resolveGTServicesEnabled(params);
@@ -55,6 +57,11 @@ export class I18nConfig extends GTIntl {
       _versionId: params._versionId,
     };
     this.gtServicesEnabled = gtServicesEnabled;
+    this.localeCookieName = params.localeCookieName ?? defaultLocaleCookieName;
+  }
+
+  getLocaleCookieName(): string {
+    return this.localeCookieName;
   }
 
   getDefaultLocale(): ConfiguredLocale {

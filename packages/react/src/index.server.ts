@@ -8,7 +8,7 @@ import type { TxProps } from './utils/TxProps';
 // React Server Component frameworks.
 
 export { initializeGTSRA as initializeGT } from './setup/initializeGTSRA';
-export { parseLocale } from './functions/parseLocale';
+export { parseLocale } from 'gt-i18n/internal';
 export { useLocaleSelector } from './components/useLocaleSelector';
 
 // ===== Components ===== //

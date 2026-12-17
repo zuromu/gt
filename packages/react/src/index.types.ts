@@ -5,7 +5,7 @@ import type { TxProps } from './utils/TxProps';
 
 export { initializeGTSRA as initializeGT } from './setup/initializeGTSRA';
 export { createOrUpdateBrowserConditionStore } from './condition-store/createBrowserConditionStore';
-export { parseLocale } from './functions/parseLocale';
+export { parseLocale } from 'gt-i18n/internal';
 export { useLocaleSelector } from './components/useLocaleSelector';
 
 // ===== Components ===== //

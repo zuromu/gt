@@ -1,6 +1,5 @@
-import { getI18nConfig } from '@generaltranslation/react-core/pure';
-import { getCookieValue } from 'gt-i18n/internal/cookies';
-import { parseAcceptLanguage } from 'gt-i18n/internal/request';
+import { getI18nConfig } from '../i18n-config/singleton-operations';
+import { getCookieValue, parseAcceptLanguage } from '../utils/request';
 
 type RequestWithHeaders = Pick<Request, 'headers'>;
 

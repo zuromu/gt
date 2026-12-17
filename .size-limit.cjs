@@ -147,6 +147,7 @@ module.exports = [
   i18n('gt-i18n/internal', 'internal'),
   i18n('gt-i18n/internal/compat', 'internal-compat'),
   i18n('gt-i18n/internal/cookies', 'internal-cookies'),
+  i18n('gt-i18n/internal/credentials', 'internal-credentials'),
   entry(
     'gt-i18n/internal/request',
     'packages/i18n/dist/internal-request.mjs',

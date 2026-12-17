@@ -2,7 +2,7 @@
 // (SPA) only, and a server component's useGT() and useMessages() load the
 // request locale first.
 
-export { parseLocale } from './functions/parseLocale';
+export { parseLocale } from 'gt-i18n/internal';
 
 import { createDiagnosticMessage } from 'generaltranslation/diagnostics';
 import type { CustomMapping } from '@generaltranslation/format';
