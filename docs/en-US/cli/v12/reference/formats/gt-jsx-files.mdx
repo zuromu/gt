@@ -27,7 +27,7 @@ Add a `gt` entry under [`files`](/docs/cli/v12/reference/config#files). Set `out
 }
 ```
 
-With this configuration, running `gt translate` scans your project for inline SDK content (such as `<T>` components and `t` tagged templates in React/Next.js/Node, or the framework's native translation APIs in Vue and Svelte) plus your configured [`dictionary`](/docs/cli/v12/reference/config#dictionary), and writes sorted JSON files to `public/i18n/fr.json` and `public/i18n/es.json`.
+With this configuration, running `gt translate` scans your project for inline SDK content (such as `<T>` markup and `t` or `msg` tagged templates in [Vue](/docs/vue/v12/guides/translating-strings), [Svelte](/docs/svelte/v12/guides/translating-strings), and React projects, or tagged messages in Node.js) plus your configured [`dictionary`](/docs/cli/v12/reference/config#dictionary), and writes sorted JSON files to `public/i18n/fr.json` and `public/i18n/es.json`.
 
 Only one output file per locale can be generated per project. `GTJSON` is the internal API format used for `files.gt` uploads; it cannot be configured as a key under `files`.
 

@@ -165,6 +165,7 @@ import {
   type ManualAction,
   type SetupResult,
 } from '../setup/buildTools/index.js';
+import type { ViteCredentialsRuntime } from '../setup/buildTools/shared/viteConfig.js';
 import { manifestDirectlyDeclaresGTVue } from '@generaltranslation/vue-extractor/integration';
 import { createClients, requireProject } from '../utils/api.js';
 import { handleApiCommand, type ApiCommandOptions } from './commands/api.js';
@@ -1156,6 +1157,7 @@ export class BaseCLI {
       await this.handleInitCommand(session, options, {
         configFilepath,
         framework,
+        keepAppSource: command === 'init',
       });
 
       logger.endCommand(
@@ -1187,7 +1189,13 @@ export class BaseCLI {
     return {
       hasOtherInlineRuntime: INLINE_LIBRARIES.some(
         (lib) =>
-          lib !== Libraries.GT_VUE && isPackageInstalled(lib, packageJson)
+          lib !== Libraries.GT_VUE &&
+          isPackageInstalled(
+            lib,
+            packageJson,
+            false,
+            lib === Libraries.GT_SVELTE
+          )
       ),
       hasVueRuntime: manifestDirectlyDeclaresGTVue(packageJson),
       ranReactSetup,
@@ -1203,19 +1211,23 @@ export class BaseCLI {
     return hasOtherInlineRuntime || hasVueRuntime;
   }
 
-  /** Returns whether every installed runtime can consume CDN translations. */
-  protected supportsCDNStorage(runtimeSetup: InlineRuntimeSetup): boolean {
-    return !runtimeSetup.hasVueRuntime;
+  /** The runtime whose Vite plugin passes saved credentials to the app. */
+  protected getViteCredentialsRuntime(): ViteCredentialsRuntime {
+    return Libraries.GT_REACT;
   }
 
-  /** Returns whether setup should generate a local runtime loader. */
-  protected shouldGenerateLocalTranslationLoader(
-    buildToolOwnsLoader: boolean,
-    runtimeSetup: InlineRuntimeSetup
-  ): boolean {
-    if (buildToolOwnsLoader) return false;
+  protected usesAppLoader(runtimeSetup: InlineRuntimeSetup): boolean {
+    if (this.library === Libraries.GT_SVELTE) return false;
     if (!runtimeSetup.hasVueRuntime) return true;
     return runtimeSetup.hasOtherInlineRuntime || runtimeSetup.ranReactSetup;
+  }
+
+  private initializerRuntimes(runtimeSetup: InlineRuntimeSetup) {
+    const runtimes = [];
+    if (runtimeSetup.hasVueRuntime) runtimes.push(Libraries.GT_VUE);
+    if (this.library === Libraries.GT_SVELTE)
+      runtimes.push(Libraries.GT_SVELTE);
+    return runtimes;
   }
 
   /** Returns framework guidance after selecting local translation storage. */
@@ -1230,10 +1242,10 @@ export class BaseCLI {
 Make sure to add this function to your app configuration.
 See https://generaltranslation.com/en/docs/next/guides/local-tx`);
     }
-    if (runtimeSetup.hasVueRuntime) {
+    for (const runtime of this.initializerRuntimes(runtimeSetup)) {
       guidance.push(`GT will write local translation files to ${translationsDir}.
-Configure createGT({ loadTranslations }) to load files from that directory.
-See https://www.npmjs.com/package/gt-vue`);
+Pass loadTranslations to initializeGT() or initializeGTSPA() to load files from that directory.
+See https://www.npmjs.com/package/${runtime}`);
     }
     return guidance.length > 0 ? guidance.join('\n') : undefined;
   }
@@ -1296,7 +1308,6 @@ See https://www.npmjs.com/package/gt-vue`);
       runtimeSetup.ranReactSetup ||
       runtimeSetup.hasOtherInlineRuntime ||
       runtimeSetup.hasVueRuntime;
-    const supportsCDN = this.supportsCDNStorage(runtimeSetup);
     const existingFiles = asRecord(existingConfig.files) ?? {};
     const existingGtOutput = asRecord(existingFiles.gt)?.output;
     const configuredOutput =
@@ -1307,30 +1318,23 @@ See https://www.npmjs.com/package/gt-vue`);
         ? 'cdn'
         : undefined;
 
-    if (isUsingGT && !supportsCDN && options.storage === 'cdn') {
-      session.reject(
-        'gt-vue cannot load translations from the CDN; use --storage local'
-      );
-    }
     // Where GT translations are stored
     const storage = !isUsingGT
       ? undefined
-      : !supportsCDN
-        ? 'local'
-        : await session.answer<'local' | 'cdn'>('--storage', {
-            explicit: options.storage,
-            configured: configuredStorage,
-            recommended: 'local',
-            ask: () =>
-              promptSelect<'local' | 'cdn'>({
-                message: `Would you like to save translation files locally or use the General Translation CDN to store them?`,
-                options: [
-                  { value: 'local', label: 'Save locally' },
-                  { value: 'cdn', label: 'Use CDN' },
-                ],
-                defaultValue: 'local',
-              }),
-          });
+      : await session.answer<'local' | 'cdn'>('--storage', {
+          explicit: options.storage,
+          configured: configuredStorage,
+          recommended: 'local',
+          ask: () =>
+            promptSelect<'local' | 'cdn'>({
+              message: `Would you like to save translation files locally or use the General Translation CDN to store them?`,
+              options: [
+                { value: 'local', label: 'Save locally' },
+                { value: 'cdn', label: 'Use CDN' },
+              ],
+              defaultValue: 'local',
+            }),
+        });
 
     const defaultTranslationsDir =
       buildTool?.defaultTranslationsDir ?? DEFAULT_TRANSLATIONS_DIR;
@@ -1490,9 +1494,7 @@ See https://www.npmjs.com/package/gt-vue`);
       // already combines local files with publishing keeps it.
       clearPublish:
         storage === 'local' &&
-        (options.storage === 'local' ||
-          configuredStorage !== 'local' ||
-          !supportsCDN),
+        (options.storage === 'local' || configuredStorage !== 'local'),
       // An explicit switch to the CDN stops later runs inferring local files.
       clearGtOutput: storage === 'cdn' && configuredOutput !== undefined,
       // An explicit format list replaces the configured selection.
@@ -1653,8 +1655,9 @@ See https://www.npmjs.com/package/gt-vue`);
       previousTranslationsDir: configuredTranslationsDir,
     };
 
+    const usesAppLoader = this.usesAppLoader(runtimeSetup);
     if (storage === 'local' && translationsDir) {
-      if (buildTool && !reactSetup) {
+      if (usesAppLoader && buildTool && !reactSetup) {
         reportSetupResult(
           await buildTool
             .syncLoader({
@@ -1667,10 +1670,7 @@ See https://www.npmjs.com/package/gt-vue`);
             })
         );
       }
-      const generatedLoader = this.shouldGenerateLocalTranslationLoader(
-        buildTool?.ownsLoader ?? false,
-        runtimeSetup
-      );
+      const generatedLoader = usesAppLoader && !buildTool?.ownsLoader;
       const loader = generatedLoader
         ? await createLoadTranslationsFile({
             appDirectory: cwd,
@@ -1705,7 +1705,7 @@ See https://www.npmjs.com/package/gt-vue`);
         translationsDir,
       });
       if (guidance) logger.message(guidance);
-    } else if (storage === 'cdn' && buildTool && !reactSetup) {
+    } else if (storage === 'cdn' && usesAppLoader && buildTool && !reactSetup) {
       // Only the application setup rewrites the initializer; a loader passed
       // to it takes precedence over CDN loading. A setup can name that loader
       // without a previous output path, which the generic step needs.
@@ -1723,6 +1723,7 @@ See https://www.npmjs.com/package/gt-vue`);
       }
     } else if (
       storage === 'cdn' &&
+      usesAppLoader &&
       !buildTool &&
       configuredTranslationsDir !== undefined
     ) {
@@ -1739,6 +1740,14 @@ See https://www.npmjs.com/package/gt-vue`);
         reportManualAction({
           whatHappened: `Translations now load from the CDN, but ${loaderFiles} still ${loads} them from ${configuredTranslationsDir}`,
           fix: `Delete ${loaderFiles}, and remove ${them} from your GT setup if you pass ${them} there, so translations load from the CDN`,
+        });
+      }
+    }
+    if (storage === 'cdn' && configuredOutput !== undefined) {
+      for (const runtime of this.initializerRuntimes(runtimeSetup)) {
+        reportManualAction({
+          whatHappened: `Translations now load from the CDN, but ${runtime} may still receive a local loader for ${configuredOutput}`,
+          fix: `Remove the loadTranslations option from initializeGT() or initializeGTSPA() so ${runtime} loads translations from the CDN`,
         });
       }
     }
@@ -1779,7 +1788,12 @@ See https://www.npmjs.com/package/gt-vue`);
       !reactSetup &&
       buildTool?.checkCredentialsPlugin
     ) {
-      reportSetupResult(await buildTool.checkCredentialsPlugin(cwd));
+      reportSetupResult(
+        await buildTool.checkCredentialsPlugin(
+          cwd,
+          this.getViteCredentialsRuntime()
+        )
+      );
     }
     if (project) {
       const guidance = manualCredentialsGuidance(envFramework);
