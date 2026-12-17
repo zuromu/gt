@@ -2,7 +2,10 @@
 import * as t from '@babel/types';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Libraries } from '../../../types/libraries.js';
+import {
+  Libraries,
+  type ViteCredentialsRuntime,
+} from '../../../types/libraries.js';
 import { parseModule } from '../../setupViteSPA.js';
 import type { SetupResult } from '../index.js';
 import {
@@ -219,12 +222,6 @@ export function addVitePluginCall(
   ]);
   return parseModule(configured, viteConfig.path) ? configured : undefined;
 }
-
-/** The GT runtimes whose `/vite` plugin passes credentials to the app. */
-export type ViteCredentialsRuntime =
-  | typeof Libraries.GT_REACT
-  | typeof Libraries.GT_VUE
-  | typeof Libraries.GT_SVELTE;
 
 const GT_VITE_PLUGINS: Record<
   ViteCredentialsRuntime,

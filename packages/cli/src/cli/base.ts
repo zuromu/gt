@@ -133,7 +133,11 @@ import {
 } from '../utils/sharedStaticAssets.js';
 import { setupLocadex } from '../locadex/setupFlow.js';
 import { detectFramework } from '../setup/detectFramework.js';
-import { INLINE_LIBRARIES, Libraries } from '../types/libraries.js';
+import {
+  INLINE_LIBRARIES,
+  Libraries,
+  type ViteCredentialsRuntime,
+} from '../types/libraries.js';
 import { handleEnqueue } from './commands/enqueue.js';
 import { splitMintlifyLanguageRefs } from '../utils/splitMintlifyLanguageRefs.js';
 import { localizeMintlifyRedirects } from '../formats/files/postprocess/localizeMintlifyRedirects.js';
@@ -165,7 +169,6 @@ import {
   type ManualAction,
   type SetupResult,
 } from '../setup/buildTools/index.js';
-import type { ViteCredentialsRuntime } from '../setup/buildTools/shared/viteConfig.js';
 import { manifestDirectlyDeclaresGTVue } from '@generaltranslation/vue-extractor/integration';
 import { createClients, requireProject } from '../utils/api.js';
 import { handleApiCommand, type ApiCommandOptions } from './commands/api.js';

@@ -4,9 +4,9 @@ import {
   NEXT_PAGES_QUICKSTART_URL,
   REACT_QUICKSTART_URL,
 } from '../../utils/constants.js';
+import type { ViteCredentialsRuntime } from '../../types/libraries.js';
 import { reactRouterSetup } from './reactRouter/index.js';
 import { tanstackStartSetup } from './tanstackStart/index.js';
-import type { ViteCredentialsRuntime } from './shared/viteConfig.js';
 import { viteSetup } from './vite.js';
 
 /** A change setup left to a person, reported as a warning. */
