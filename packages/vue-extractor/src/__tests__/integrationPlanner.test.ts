@@ -303,6 +303,32 @@ describe('handled Vue extraction plans', () => {
     ]);
   });
 
+  it('leaves direct module tags to the primary while retaining wrappers, JSX and SFCs', async () => {
+    const root = createVueFixture({
+      'src/labels.ts': "export { msg as label } from 'gt-vue';",
+      'src/View.tsx': `import { msg, T } from 'gt-vue';
+        import { label } from './labels';
+        msg\`Primary\`;
+        label\`Wrapper\`;
+        export const view = <T>JSX</T>;`,
+      'src/App.vue':
+        "<script setup>import { msg } from 'gt-vue'; msg`SFC`;</script>",
+    });
+    const plan = planVueExtraction({
+      library: 'gt-vue',
+      projectRoot: root,
+      primaryExtractsModuleMessages: true,
+    });
+    if (!plan.handled) throw new Error('Expected handled plan');
+    const result = await plan.run({ extractPrimary: async () => output([]) });
+    expect(result.errors).toEqual([]);
+    expect(result.updates.map(({ source }) => source)).toEqual([
+      'SFC',
+      'Wrapper',
+      'JSX',
+    ]);
+  });
+
   it('partitions definitive Vue SFCs away from the primary extractor', async () => {
     const root = createVueFixture({
       'src/App.vue': translatableSfc('Partitioned Vue message'),
@@ -516,7 +542,7 @@ import { LocalT } from '@local/gt';
     });
     const hash = hashSource({
       source: 'Shared planner message',
-      dataFormat: 'STRING',
+      dataFormat: 'MESSAGE_TREE',
     });
     const primaryUpdate = {
       ...update('Shared planner message', hash),
@@ -572,7 +598,7 @@ function output(
 
 function update(source: string, hash: string) {
   return {
-    dataFormat: 'STRING' as const,
+    dataFormat: 'MESSAGE_TREE' as const,
     source,
     metadata: { hash },
   };

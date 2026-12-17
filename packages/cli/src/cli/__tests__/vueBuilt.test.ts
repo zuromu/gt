@@ -126,9 +126,9 @@ import { T } from 'gt-vue';
 <template><T id="editor-metadata" context="card" :max-chars="24" requires-review>${constrained}</T></template>
 `,
       'src/gt.ts': `export { T as LocalT } from 'gt-vue';\n`,
-      'src/moduleMessages.ts': `import { t } from 'gt-vue';
-export const headline = t(${JSON.stringify(headline)});
-export const callToAction = t(${JSON.stringify(callToAction)}, { $context: ${JSON.stringify(context)} });
+      'src/moduleMessages.ts': `import { t } from 'gt-vue/spa';
+export const headline = t\`${headline}\`;
+export const callToAction = t({ context: ${JSON.stringify(context)} })\`${callToAction}\`;
 `,
     });
     linkInstalledVue(projectRoot);
@@ -161,9 +161,12 @@ export const callToAction = t(${JSON.stringify(callToAction)}, { $context: ${JSO
         requiresReview: true,
         source: constrained,
       })]: constrained,
-      [hashSource({ dataFormat: 'STRING', source: headline })]: headline,
-      [hashSource({ context, dataFormat: 'STRING', source: callToAction })]:
-        callToAction,
+      [hashSource({ dataFormat: 'MESSAGE_TREE', source: headline })]: headline,
+      [hashSource({
+        context,
+        dataFormat: 'MESSAGE_TREE',
+        source: callToAction,
+      })]: callToAction,
     });
 
     const validationOutput = await runBuiltCli(
@@ -205,6 +208,8 @@ import { T } from 'gt-vue';
 </script>
 <template><T>Vue entry from i18next</T></template>
 `,
+      'composables/labels.js':
+        "import { msg } from 'gt-vue'; export const label = msg`New`;",
     });
     linkInstalledVue(projectRoot);
 
@@ -217,6 +222,7 @@ import { T } from 'gt-vue';
     ).toEqual({
       [hashSource({ dataFormat: 'JSX', source: 'Vue entry from i18next' })]:
         'Vue entry from i18next',
+      [hashSource({ dataFormat: 'MESSAGE_TREE', source: 'New' })]: 'New',
     });
   });
 });

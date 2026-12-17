@@ -164,6 +164,7 @@ export async function extractFromVueProject(
       file,
       await extractFromVueSource(source, file, {
         compilerOptions: {},
+        primaryExtractsModuleMessages: options.primaryExtractsModuleMessages,
         includeSourceCodeContext: options.includeSourceCodeContext,
         projectRoot,
         requireGTProvenance: true,
@@ -373,10 +374,11 @@ function createPotentialAliasConfigurations(
 function addCatalogHash(
   result: VueExtractionResult
 ): VueProjectExtractionResult {
+  if (result.dataFormat === 'MESSAGE_TREE') return result;
   const hash = hashSource({
     // hashSource's historical shared type omits boolean/null branch sources,
     // although its runtime sanitizer has always supported those React values.
-    source: result.source as JsxChildren | string,
+    source: result.source as JsxChildren,
     ...(result.metadata.context && { context: result.metadata.context }),
     ...(result.metadata.maxChars != null && {
       maxChars: result.metadata.maxChars,
@@ -845,7 +847,7 @@ function resolveCompilerOptionsByScope(
   return optionsByScope;
 }
 
-/** Validates an explicitly selected config even when every match is STRING. */
+/** Validates an explicitly selected config even when only messages match. */
 function validateExplicitCompilerConfig(
   projectRoot: string,
   options: VueProjectExtractionOptions,
