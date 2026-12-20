@@ -47,6 +47,17 @@ export const _isValidLocale = (
 // CLDR names every subtag only in English, so a subtag with no English name is unknown; the names are tested for, never shown.
 const SUBTAG_NAMES_LOCALE = 'en';
 
+// A browser can know a language's likely subtags without having its English
+// display name, so a name that falls back to the tag does not prove the
+// language is unknown. Maximizing the language alone fills in a script or a
+// region only for a language the browser knows.
+const hasLikelySubtags = (language: string): boolean => {
+  const maximized = intlCache.get('Locale', language).maximize();
+  return Boolean(
+    maximized.script || (maximized.region && maximized.region !== 'ZZ')
+  );
+};
+
 const validateLocaleCode = (locale: string): boolean => {
   try {
     const localeObject = intlCache.get('Locale', locale);
@@ -70,7 +81,8 @@ const validateLocaleCode = (locale: string): boolean => {
     );
     if (
       displayLanguageNames.of(language) === language &&
-      !isCustomLanguage(language)
+      !isCustomLanguage(language) &&
+      !hasLikelySubtags(language)
     )
       return false;
     if (region) {

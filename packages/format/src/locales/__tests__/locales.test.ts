@@ -78,6 +78,27 @@ describe('_isValidLocale', () => {
     expect(locales.filter((locale) => _isValidLocale(locale))).toEqual([]);
   });
 
+  it('accepts a language the browser can place but cannot name', () => {
+    // Some browsers ship a language's likely subtags without its English
+    // display name, so the name falls back to the tag itself. That alone is
+    // not proof the language is unknown.
+    const names = new Intl.DisplayNames(['en'], { type: 'language' });
+    const originalOf = names.of.bind(names);
+    const of = vi
+      .spyOn(Intl.DisplayNames.prototype, 'of')
+      .mockImplementation((code: string) =>
+        code === 'zgh' ? 'zgh' : originalOf(code)
+      );
+    try {
+      expect(
+        new Intl.DisplayNames(['en'], { type: 'language' }).of('zgh')
+      ).toBe('zgh');
+      expect(_isValidLocale('zgh')).toBe(true);
+    } finally {
+      of.mockRestore();
+    }
+  });
+
   it.each([
     ['an alias with a valid canonical code', 'alias', true],
     ['an invalid-looking alias with a valid canonical code', 'xyz-123', true],
