@@ -1,4 +1,5 @@
 import type { FileTranslationJob } from '../../workflows/steps/EnqueueStep.js';
+import { logger } from '../../console/logger.js';
 import {
   Settings,
   SupportedLibraries,
@@ -8,7 +9,11 @@ import { runEnqueueWorkflow } from '../../workflows/enqueue.js';
 import { collectFiles } from '../../formats/files/collectFiles.js';
 import { noFilesError } from '../../console/index.js';
 import { hasValidCredentials, hasValidLocales } from './utils/validation.js';
-import { exitSync, logErrorAndExit } from '../../console/logging.js';
+import {
+  exitSync,
+  logCollectedFiles,
+  logErrorAndExit,
+} from '../../console/logging.js';
 import { warnManualReviewSetup } from '../../translation/reviewSetupWarning.js';
 
 /**
@@ -39,6 +44,13 @@ export async function handleEnqueue(
 
   // Point at dashboard review setup when uploading review-gated content
   await warnManualReviewSetup(settings, files);
+
+  // Dry run
+  if (options.dryRun) {
+    logger.success('Dry run: No files were enqueued for translation.');
+    logCollectedFiles(files, [], inlineLibrary);
+    return [];
+  }
 
   const result = await runEnqueueWorkflow({
     files,

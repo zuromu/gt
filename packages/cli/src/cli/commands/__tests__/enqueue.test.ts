@@ -22,6 +22,19 @@ vi.mock('../../../translation/reviewSetupWarning.js', () => ({
   warnManualReviewSetup: vi.fn(),
 }));
 
+vi.mock('../../../console/logger.js', () => ({
+  logger: {
+    error: vi.fn(),
+    success: vi.fn(),
+  },
+}));
+
+vi.mock('../../../console/logging.js', () => ({
+  exitSync: vi.fn(),
+  logCollectedFiles: vi.fn(),
+  logErrorAndExit: vi.fn(),
+}));
+
 const options = { dryRun: false } as TranslateFlags;
 const settings = {
   files: {},
@@ -72,6 +85,27 @@ describe.each<InlineLibrary>(['gt-vue', 'gt-react'])(
         settings,
         inlineLibrary,
       });
+    });
+
+    it('does not enqueue files during a dry run', async () => {
+      const saveExtractionCache = vi.fn();
+      vi.mocked(collectFiles).mockResolvedValue({
+        files: [{ fileName: 'a.json' }],
+        reactComponents: 0,
+        inlineLibrary,
+        publishMap: new Map(),
+        saveExtractionCache,
+      });
+
+      const result = await handleEnqueue(
+        { ...options, dryRun: true } as TranslateFlags,
+        settings,
+        inlineLibrary
+      );
+
+      expect(runEnqueueWorkflow).not.toHaveBeenCalled();
+      expect(saveExtractionCache).not.toHaveBeenCalled();
+      expect(result).toEqual([]);
     });
   }
 );

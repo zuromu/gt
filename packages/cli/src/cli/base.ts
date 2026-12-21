@@ -255,6 +255,7 @@ export type UploadOptions = {
   apiKey?: string;
   projectId?: string;
   defaultLocale?: string;
+  dryRun?: boolean;
 };
 
 export type GitSetupOptions = {
@@ -827,9 +828,11 @@ export class BaseCLI {
     if (!settings.stageTranslations) {
       // Update settings.stageTranslations to true
       settings.stageTranslations = true;
-      await updateConfig(settings.config, {
-        stageTranslations: true,
-      });
+      if (!initOptions.dryRun) {
+        await updateConfig(settings.config, {
+          stageTranslations: true,
+        });
+      }
     }
     await handleStage(initOptions, settings, this.library, true);
     displayTranslateSummary();

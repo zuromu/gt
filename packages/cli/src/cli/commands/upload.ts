@@ -123,8 +123,16 @@ export async function upload(
   if (!settings.defaultLocale) {
     return logErrorAndExit(noDefaultLocaleError);
   }
-  if (!hasValidCredentials(settings) || !hasValidServiceLocales(settings))
+  if (
+    !settings.dryRun &&
+    (!hasValidCredentials(settings) || !hasValidServiceLocales(settings))
+  )
     return exitSync(1);
+
+  if (settings.dryRun) {
+    logger.success('Dry run: No files were sent to General Translation.');
+    return;
+  }
 
   const locales = settings.locales || [];
   // Create file mapping for all file types
