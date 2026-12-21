@@ -3,7 +3,8 @@
   "env": {
     "builtin": true,
     "node": true,
-    "commonjs": true
+    "commonjs": true,
+    "shared-node-browser": true
   },
   "globals": {
     "DOMParser": "readonly",
@@ -21,7 +22,8 @@
     "coverage/",
     "**/*.d.ts",
     "**/rollup.config.*",
-    "tests/seeds/**/*"
+    "tests/seeds/**/*",
+    "packages/api/src/generated/"
   ],
   "rules": {
     "no-console": [
@@ -762,6 +764,33 @@
       "plugins": ["import"],
       "rules": {
         "import/no-default-export": "error"
+      }
+    },
+    {
+      "files": [
+        "packages/api/src/internal-runtime.ts",
+        "packages/api/src/client/sdkClient.ts",
+        "packages/api/src/client/createDirectApiClient.ts",
+        "packages/api/src/transport/**/*.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/retry",
+                  "**/createApiClient",
+                  "**/operations/**",
+                  "**/generated",
+                  "**/generated/index"
+                ],
+                "message": "generaltranslation/runtime loads these modules through @generaltranslation/api/internal/runtime, which must reach one operation and no retry. Import an operation from its own file under generated/sdk/, and types from generated/types.gen."
+              }
+            ]
+          }
+        ]
       }
     }
   ]
