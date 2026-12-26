@@ -85,6 +85,11 @@ describe('handleInitGT', () => {
     ],
     ['a .ts file without tsconfig', 'next.config.ts', CONFIG],
     [
+      'a .ts file with an angle-bracket type assertion',
+      'next.config.ts',
+      'const nextConfig = <Record<string, unknown>>{};\nexport default nextConfig;',
+    ],
+    [
       'a .ts file with module commonjs',
       'next.config.ts',
       CONFIG,

@@ -10,6 +10,7 @@ const generate = generateModule.default || generateModule;
 import * as t from '@babel/types';
 import { logger } from '../../console/logger.js';
 import { needsCJS } from '../../utils/parse/needsCJS.js';
+import { getSourceParserPlugins } from '../../react/jsx/utils/sourceParserPlugins.js';
 
 export async function handleInitGT(
   filepath: string,
@@ -25,7 +26,7 @@ export async function handleInitGT(
   try {
     ast = parse(code, {
       sourceType: 'module',
-      plugins: ['jsx', 'typescript'],
+      plugins: getSourceParserPlugins(filepath),
       tokens: true,
       createParenthesizedExpressions: true,
     });

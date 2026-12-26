@@ -26,6 +26,7 @@ import {
 import { matchFiles } from '../../fs/matchFiles.js';
 import { DEFAULT_SRC_PATTERNS } from '../../config/generateSettings.js';
 import { Libraries } from '../../types/libraries.js';
+import { getSourceParserPlugins } from '../../react/jsx/utils/sourceParserPlugins.js';
 
 const IMPORT_MAP = {
   T: { name: 'T', source: Libraries.GT_NEXT },
@@ -62,7 +63,7 @@ export async function wrapContentNext(
     try {
       ast = parse(code, {
         sourceType: 'module',
-        plugins: ['jsx', 'typescript'],
+        plugins: getSourceParserPlugins(file),
         tokens: true,
         createParenthesizedExpressions: true,
       });
